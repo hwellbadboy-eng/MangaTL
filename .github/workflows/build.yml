@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -43,10 +44,19 @@ jobs:
           KS_B64: ${{ secrets.BUNNYTL_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KS_B64" ]; then
-            echo "Secret BUNNYTL_KEYSTORE_BASE64 kosong atau tidak terbaca"; exit 1
+            echo "Secret BUNNYTL_KEYSTORE_BASE64 kosong atau tidak terbaca"
+            exit 1
           fi
-          echo "$KS_B64" | base64 -d > keystore.jks
+          printf '%s' "$KS_B64" | base64 -d > keystore.jks
+          test -s keystore.jks
           ls -la keystore.jks
+
+      - name: Backup Keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: Keystore-Backup
+          path: keystore.jks
+          retention-days: 7
 
       - name: Tanda tangani APK
         env:
