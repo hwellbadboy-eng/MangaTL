@@ -51,13 +51,6 @@ jobs:
           test -s keystore.jks
           ls -la keystore.jks
 
-      - name: Backup Keystore
-        uses: actions/upload-artifact@v4
-        with:
-          name: Keystore-Backup
-          path: keystore.jks
-          retention-days: 7
-
       - name: Tanda tangani APK
         env:
           KS_PASS: ${{ secrets.BUNNYTL_KEYSTORE_PASSWORD }}
