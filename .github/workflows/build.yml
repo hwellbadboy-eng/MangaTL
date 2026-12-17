@@ -6,13 +6,13 @@ on:
       zip:
         description: "Nama file ZIP proyek"
         required: true
-        default: "BunnyTL_tahap4.zip"
+        default: "BunnyTL_tahap5.zip"
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    # Run yang nyangkut mati sendiri (build normal ~5 menit)
-    timeout-minutes: 25
+    # Run yang nyangkut mati sendiri (build normal ~5 menit; build pertama setelah upgrade bisa lebih lama)
+    timeout-minutes: 40
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 600M
@@ -28,7 +28,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "9.5.0"
 
       - name: Extract project
         run: unzip -q -o "${{ github.event.inputs.zip }}" -d proj
