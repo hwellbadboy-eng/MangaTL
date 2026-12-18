@@ -6,7 +6,7 @@ on:
       zip:
         description: "Nama file ZIP proyek"
         required: true
-        default: "BunnyTL_tahap5.zip"
+        default: "BunnyTL_tahap16.zip"
 
 jobs:
   build:
@@ -31,7 +31,15 @@ jobs:
           gradle-version: "9.5.0"
 
       - name: Extract project
-        run: unzip -q -o "${{ github.event.inputs.zip }}" -d proj
+        run: |
+          ZIP="${{ github.event.inputs.zip }}"
+          test -f "$ZIP" || { echo "ZIP $ZIP tidak ada di repo"; ls -la; exit 1; }
+          NAME="${ZIP%.zip}"
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          echo "### Build dari: $ZIP" >> "$GITHUB_STEP_SUMMARY"
+          echo "sha256: $(sha256sum "$ZIP" | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "ZIP yang dipakai: $ZIP ($(stat -c %s "$ZIP") byte)"
+          unzip -q -o "$ZIP" -d proj
 
       - name: Unduh sherpa-onnx (suara offline)
         run: |
@@ -117,9 +125,9 @@ jobs:
             --ks-pass env:KS_PASS \
             --ks-key-alias "$KS_ALIAS" \
             --key-pass env:KEY_PASS \
-            --out BunnyTL-signed.apk \
+            --out "BunnyTL-$NAME.apk" \
             proj/app/build/outputs/apk/debug/app-debug.apk
-          "$BT/apksigner" verify --print-certs BunnyTL-signed.apk | head -3
+          "$BT/apksigner" verify --print-certs "BunnyTL-$NAME.apk" | head -3
 
       # APK sudah terkompresi: jangan di-zip ulang. Kalau macet, batal di menit ke-3 lalu coba sekali lagi.
       - name: Upload APK
@@ -128,8 +136,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         with:
-          name: BunnyTL-signed-apk
-          path: BunnyTL-signed.apk
+          name: ${{ env.NAME }}-apk
+          path: BunnyTL-${{ env.NAME }}.apk
           compression-level: 0
 
       - name: Upload APK (coba lagi)
@@ -137,6 +145,6 @@ jobs:
         uses: actions/upload-artifact@v4
         timeout-minutes: 5
         with:
-          name: BunnyTL-signed-apk-retry
-          path: BunnyTL-signed.apk
+          name: ${{ env.NAME }}-apk-retry
+          path: BunnyTL-${{ env.NAME }}.apk
           compression-level: 0
