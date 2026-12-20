@@ -6,16 +6,16 @@ on:
       zip:
         description: "Nama file ZIP proyek"
         required: true
-        default: "BunnyTL_tahap16.zip"
+        default: "BunnyTL_tahap16_ai.zip"
 
 jobs:
   build:
     runs-on: ubuntu-latest
     # Run yang nyangkut mati sendiri (build normal ~5 menit; build pertama setelah upgrade bisa lebih lama)
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 600M
+      CCACHE_MAXSIZE: 2G
       CCACHE_COMPILERCHECK: content
 
     steps:
